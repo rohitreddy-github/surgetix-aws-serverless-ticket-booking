@@ -1,0 +1,28 @@
+# dependencies & build output
+node_modules/
+cdk.out/
+**/cdk.out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# secrets / local-only files (NEVER commit these)
+.env
+.env.*
+*.pem
+*.key
+cdk.context.json
+cdk-outputs*.json
+loadtest/.tokens.json
+loadtest/.users.json
+.aws/
+
+# generated k6 raw output (curated reports in reports/ ARE committed)
+loadtest/out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

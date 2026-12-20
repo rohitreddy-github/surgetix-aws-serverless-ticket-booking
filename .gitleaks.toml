@@ -1,0 +1,21 @@
+# gitleaks configuration: default rules + an explicit AWS key rule (belt and braces).
+title = "surgetix gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "surgetix-aws-access-key-id"
+description = "AWS access key id"
+regex = '''(A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}'''
+keywords = ["akia", "asia", "abia", "acca", "a3t"]
+
+[[rules]]
+id = "surgetix-aws-secret-access-key"
+description = "AWS secret access key assignment"
+regex = '''(?i)aws_?secret_?access_?key\s*[:=]\s*['"]?[A-Za-z0-9/+=]{40}'''
+keywords = ["secret"]
+
+[allowlist]
+description = "generated / vendored files"
+paths = ['''package-lock\.json''', '''node_modules''', '''cdk\.out''']

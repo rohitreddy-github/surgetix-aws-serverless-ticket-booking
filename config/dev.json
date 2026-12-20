@@ -1,0 +1,16 @@
+{
+  "stage": "dev",
+  "region": "ap-south-1",
+  "alertEmail": "REPLACE_ME@example.com",
+  "sesFromEmail": "REPLACE_ME@example.com",
+  "budgetUsd": 10,
+  "apiRateLimit": 1000,
+  "apiBurstLimit": 2000,
+  "payment": { "failureRate": 0.1, "timeoutRate": 0.02 },
+  "holdMinutes": 10,
+  "pipeBatchSize": 1,
+  "corsAllowOrigin": "*",
+  "allowTestOverrides": true,
+  "githubRepo": "rohitreddy-github/surgetix",
+  "githubBranch": "main"
+}

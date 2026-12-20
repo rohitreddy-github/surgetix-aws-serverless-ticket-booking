@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+# Pre-commit secret scan (spec §3.1). Blocks the commit if gitleaks finds a secret.
+GL="$(command -v gitleaks 2>/dev/null || true)"
+if [ -z "$GL" ] && [ -n "$LOCALAPPDATA" ]; then
+  # Windows winget install location (PATH may not be refreshed yet).
+  GL="$(ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/Gitleaks.Gitleaks*/gitleaks.exe 2>/dev/null | head -n 1 || true)"
+fi
+if [ -z "$GL" ]; then
+  echo "gitleaks is not installed - refusing to commit without a secret scan."
+  echo "Install: winget install Gitleaks.Gitleaks | brew install gitleaks | https://github.com/gitleaks/gitleaks"
+  exit 1
+fi
+"$GL" git --pre-commit --staged --redact --no-banner --config .gitleaks.toml

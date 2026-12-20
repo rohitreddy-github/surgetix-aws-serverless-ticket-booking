@@ -1,0 +1,67 @@
+{
+  "name": "surgetix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serverless flash-sale ticket booking backend on AWS (API Gateway, SQS, Step Functions saga, DynamoDB transactions, EventBridge, CDK)",
+  "type": "module",
+  "workspaces": [
+    "infra",
+    "services/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run typecheck && npm run synth",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:int": "vitest run -c vitest.integration.config.ts",
+    "synth": "tsx scripts/cdk.ts synth --quiet",
+    "bootstrap": "tsx scripts/cdk.ts bootstrap",
+    "preflight": "tsx scripts/preflight.ts",
+    "deploy": "tsx scripts/preflight.ts && tsx scripts/cdk.ts deploy \"SurgeTix-dev-*\" --require-approval never --outputs-file cdk-outputs.json",
+    "deploy:cicd": "tsx scripts/cdk.ts deploy SurgeTix-Cicd SurgeTix-CiTestAccess-dev --require-approval never --outputs-file cdk-outputs.cicd.json",
+    "destroy": "tsx scripts/cdk.ts destroy --all --force",
+    "verify:destroyed": "tsx scripts/verify-destroyed.ts",
+    "loadtest:setup": "tsx loadtest/setup.ts",
+    "loadtest:run": "tsx loadtest/run.ts",
+    "loadtest:teardown": "tsx loadtest/teardown.ts",
+    "check": "tsx scripts/check-invariants.ts",
+    "estimate": "tsx scripts/estimate-cost.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-cloudformation": "^3.1194.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1194.0",
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/client-lambda": "^3.1194.0",
+    "@aws-sdk/client-resource-groups-tagging-api": "^3.1194.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/client-sfn": "^3.1194.0",
+    "@aws-sdk/client-sqs": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "@eslint/js": "^10.0.1",
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "aws-cdk": "^2.1151.0",
+    "aws-sdk-client-mock": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "jsonata": "^2.3.3",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
