@@ -30,12 +30,14 @@
     "loadtest:setup": "tsx loadtest/setup.ts",
     "loadtest:run": "tsx loadtest/run.ts",
     "loadtest:teardown": "tsx loadtest/teardown.ts",
+    "loadtest:dryrun": "tsx loadtest/dryrun.ts",
     "check": "tsx scripts/check-invariants.ts",
     "estimate": "tsx scripts/estimate-cost.ts",
     "prepare": "husky"
   },
   "devDependencies": {
     "@aws-sdk/client-cloudformation": "^3.1194.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.1194.0",
     "@aws-sdk/client-cognito-identity-provider": "^3.1194.0",
     "@aws-sdk/client-dynamodb": "^3.1194.0",
     "@aws-sdk/client-lambda": "^3.1194.0",

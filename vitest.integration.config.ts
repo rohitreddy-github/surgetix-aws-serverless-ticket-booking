@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['tests/integration/**/*.int.test.ts'],
+    setupFiles: ['tests/integration/setup-env.ts'],
     environment: 'node',
     testTimeout: 15 * 60_000,
     hookTimeout: 5 * 60_000,
