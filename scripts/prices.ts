@@ -6,6 +6,9 @@
  * memory on 2026-12-20 while building offline - check each one at
  * https://aws.amazon.com/pricing/ and update PRICES_LAST_CHECKED before relying on it).
  *
+ * Partially checked 2026-12-21 (public docs): API Gateway REST first tier $3.50/M applies to
+ * Mumbai. Every other value is still from memory; Mumbai regional tables not confirmed.
+ *
  * Free tier is deliberately ignored, so the estimate is an upper bound.
  */
 export const PRICES_LAST_CHECKED = 'NOT YET VERIFIED (entered 2026-12-20)';
