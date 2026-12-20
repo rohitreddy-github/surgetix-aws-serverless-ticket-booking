@@ -1,0 +1,89 @@
+# Deploy: on every push to main. Authenticates to AWS with GitHub OIDC: there are NO
+# AWS keys anywhere (not in the repo, not in GitHub secrets).
+#
+# One-time setup (see README "CI/CD"):
+#   1. npm run deploy:cicd   (creates the OIDC provider + the two roles below)
+#   2. GitHub repo -> Settings -> Secrets and variables -> Actions -> *Variables*:
+#        AWS_DEPLOY_ROLE_ARN      = output DeployRoleArn of SurgeTix-Cicd
+#        AWS_INT_TEST_ROLE_ARN    = output IntegrationTestRoleArn of SurgeTix-CiTestAccess-dev
+#        SURGETIX_ALERT_EMAIL     = budget/alarm e-mail
+#        SURGETIX_SES_FROM_EMAIL  = verified SES sender
+#      (role ARNs and e-mails are not secrets; variables keep them out of the repo)
+#
+# NOTE: jobs deliberately do NOT use a GitHub `environment:`. With an environment the OIDC
+# `sub` claim becomes repo:<repo>:environment:<name>, which would not match the IAM trust
+# condition repo:<repo>:ref:refs/heads/main (spec �9).
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # required to request the GitHub OIDC token
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  SURGETIX_ALERT_EMAIL: ${{ vars.SURGETIX_ALERT_EMAIL }}
+  SURGETIX_SES_FROM_EMAIL: ${{ vars.SURGETIX_SES_FROM_EMAIL }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Assume the deploy role via OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: surgetix-deploy-${{ github.run_id }}
+      # The deploy role can only assume the CDK bootstrap roles (cdk-*).
+      - run: npm run deploy
+
+  integration-tests:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Assume the least-privilege integration-test role via OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_INT_TEST_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: surgetix-int-tests-${{ github.run_id }}
+      # Reads stack outputs via cloudformation:DescribeStacks (no outputs file in CI).
+      - run: npm run test:int

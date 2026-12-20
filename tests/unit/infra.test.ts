@@ -172,6 +172,25 @@ describe('security (spec §9)', () => {
     }
   });
 
+  it('every API Gateway error response renders the standard JSON error body', () => {
+    const responses = Object.values(resourcesOf('SurgeTix-dev-Api')).filter(
+      (r) => r.Type === 'AWS::ApiGateway::GatewayResponse',
+    );
+    expect(responses.length).toBeGreaterThanOrEqual(5);
+    for (const r of responses) {
+      const template = (r.Properties?.ResponseTemplates as Record<string, string>)[
+        'application/json'
+      ]!;
+      // Substitute the VTL variables the way API Gateway does ($context.error.messageString is pre-quoted).
+      const rendered = template
+        .replace(/\$context\.error\.messageString/g, '"Some message with \\"quotes\\""')
+        .replace(/\$context\.error\.responseType/g, 'ACCESS_DENIED');
+      const body = JSON.parse(rendered) as { error: { code: string; message: string } };
+      expect(typeof body.error.code).toBe('string');
+      expect(typeof body.error.message).toBe('string');
+    }
+  });
+
   it('API stage throttling uses the configured rate/burst', () => {
     templateFor('SurgeTix-dev-Api').hasResourceProperties('AWS::ApiGateway::Stage', {
       MethodSettings: Match.arrayWith([

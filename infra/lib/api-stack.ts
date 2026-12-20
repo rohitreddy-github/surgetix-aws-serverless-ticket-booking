@@ -69,7 +69,9 @@ export class ApiStack extends Stack {
     this.api.addGatewayResponse('BadBody', {
       type: ResponseType.BAD_REQUEST_BODY,
       responseHeaders: corsHeader,
-      templates: errorTemplate('VALIDATION_FAILED', '"$context.error.validationErrorString"'),
+      // messageString is already a JSON-quoted string; validationErrorString is NOT JSON-safe
+      // (it contains double quotes), so it is deliberately not embedded here.
+      templates: errorTemplate('VALIDATION_FAILED', '$context.error.messageString'),
     });
     this.api.addGatewayResponse('Unauthorized', {
       type: ResponseType.UNAUTHORIZED,
