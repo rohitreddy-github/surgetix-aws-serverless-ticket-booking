@@ -3,12 +3,14 @@
 #
 # One-time setup (see README "CI/CD"):
 #   1. npm run deploy:cicd   (creates the OIDC provider + the two roles below)
-#   2. GitHub repo -> Settings -> Secrets and variables -> Actions -> *Variables*:
+#   2. GitHub repo -> Settings -> Secrets and variables -> Actions:
+#      *Variables* (not sensitive):
 #        AWS_DEPLOY_ROLE_ARN      = output DeployRoleArn of SurgeTix-Cicd
 #        AWS_INT_TEST_ROLE_ARN    = output IntegrationTestRoleArn of SurgeTix-CiTestAccess-dev
+#      *Secrets* (personal data; secrets are masked in the public Actions logs, variables
+#      are not). These are e-mail addresses, not AWS credentials:
 #        SURGETIX_ALERT_EMAIL     = budget/alarm e-mail
 #        SURGETIX_SES_FROM_EMAIL  = verified SES sender
-#      (role ARNs and e-mails are not secrets; variables keep them out of the repo)
 #
 # NOTE: jobs deliberately do NOT use a GitHub `environment:`. With an environment the OIDC
 # `sub` claim becomes repo:<repo>:environment:<name>, which would not match the IAM trust
@@ -30,8 +32,8 @@ concurrency:
 
 env:
   AWS_REGION: ap-south-1
-  SURGETIX_ALERT_EMAIL: ${{ vars.SURGETIX_ALERT_EMAIL }}
-  SURGETIX_SES_FROM_EMAIL: ${{ vars.SURGETIX_SES_FROM_EMAIL }}
+  SURGETIX_ALERT_EMAIL: ${{ secrets.SURGETIX_ALERT_EMAIL }}
+  SURGETIX_SES_FROM_EMAIL: ${{ secrets.SURGETIX_SES_FROM_EMAIL }}
 
 jobs:
   verify:
