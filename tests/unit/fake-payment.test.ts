@@ -39,6 +39,9 @@ describe('fakePayment outcome probabilities (seeded)', () => {
     expect(decideOutcome('test-timeout-x', rates, always, true)).toBe('TIMEOUT');
     expect(decideOutcome('test-slow-x', rates, always, true)).toBe('SLOW_SUCCESS');
     expect(decideOutcome('test-decline-x', rates, always, false)).toBe('SUCCESS');
+    const never = () => 0; // would be TIMEOUT
+    expect(decideOutcome('test-success-x', rates, never, true)).toBe('SUCCESS');
+    expect(decideOutcome('test-success-x', rates, never, false)).toBe('TIMEOUT');
   });
   it('picks latency within bounds', () => {
     const rng = seededRng(1);

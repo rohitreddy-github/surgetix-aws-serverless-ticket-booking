@@ -41,6 +41,7 @@ export function decideOutcome(
     if (userId.startsWith(UserPrefix.TEST_DECLINE)) return 'DECLINE';
     if (userId.startsWith(UserPrefix.TEST_TIMEOUT)) return 'TIMEOUT';
     if (userId.startsWith(UserPrefix.TEST_SLOW)) return 'SLOW_SUCCESS';
+    if (userId.startsWith(UserPrefix.TEST_SUCCESS)) return 'SUCCESS';
   }
   const r = rng();
   if (r < rates.timeoutRate) return 'TIMEOUT';

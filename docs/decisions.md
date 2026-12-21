@@ -92,7 +92,11 @@ skips e-mail). `sub` is a random UUID, so those prefixes could never appear.
 **Decision.** userId = the `cognito:username` claim. It is unique and immutable in the pool.
 Users sign in with username **or** e-mail (e-mail sign-in is kept as an alias).
 The test overrides only work when `allowTestOverrides` is true (dev only, false in
-`config/prod.json`).
+`config/prod.json`). Two prefixes were added beyond the spec: `test-slow-*` (the provider
+takes ~20 s, to test a payment that lands after the hold expired) and `test-success-*`
+(always approved). The second was added after a CI run failed because the happy-path test
+user hit the dev config's random 10% decline; tests that expect `CONFIRMED` must not depend
+on chance.
 
 ## ADR-007: A reserve failure is not always "sold out"
 

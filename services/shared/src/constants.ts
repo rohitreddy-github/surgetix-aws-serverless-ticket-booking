@@ -19,6 +19,9 @@ export const UserPrefix = {
   TEST_DECLINE: 'test-decline-',
   TEST_TIMEOUT: 'test-timeout-',
   TEST_SLOW: 'test-slow-',
+  // Always approved, so happy-path integration tests are not flaky under the random
+  // failureRate/timeoutRate of the dev config.
+  TEST_SUCCESS: 'test-success-',
 } as const;
 
 export const ADMIN_GROUP = 'admins';

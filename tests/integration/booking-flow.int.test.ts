@@ -34,7 +34,8 @@ applyAwsProfile();
 const run = Date.now().toString(36);
 const users = {
   admin: `test-admin-${run}`,
-  alice: `test-user-${run}`,
+  // test-success-: always approved, so the happy path is not hit by the random 10% decline.
+  alice: `test-success-${run}`,
   decliner: `test-decline-${run}`,
   slow: `test-slow-${run}`,
 };

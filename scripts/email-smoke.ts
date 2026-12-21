@@ -30,7 +30,7 @@ const out = await loadOutputs();
 const api = new SurgeTixApi(out.apiUrl);
 const run = Date.now().toString(36);
 const admin = `smoke-admin-${run}`;
-const buyer = `smoke-buyer-${run}`;
+const buyer = `test-success-smoke-${run}`; // always approved by the fake provider
 
 try {
   const adminPw = generatePassword();
