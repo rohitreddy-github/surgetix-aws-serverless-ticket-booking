@@ -3,9 +3,10 @@
 **A serverless flash-sale ticketing backend on AWS that never oversells, never loses a payment,
 and never strands inventory, even when thousands of people hit "buy" at the same second.**
 
-> **Status:** code complete and verified offline (119 unit tests incl. a simulation of every saga
-> path, `cdk synth` clean, k6 script dry-run against a local mock). **Not yet deployed:** every
-> number in the results section below is still empty and will only be filled from real runs.
+> **Status (2026-12-21):** deployed to a dev stage in ap-south-1. 119 unit tests (incl. a
+> simulation of every saga path) and 11 integration tests against the real stage pass; a real
+> confirmation e-mail was sent; the 500-request load test passed every invariant but hit Lambda
+> throttling (account concurrency 10, see section 5). The 10,000-request run has not been done.
 
 ---
 
@@ -103,30 +104,43 @@ covered by [tests/unit/saga.test.ts](tests/unit/saga.test.ts). Those tests execu
 
 ## 5. Load test results
 
-> **Not run yet.** These cells are intentionally empty. They are filled only from
-> `reports/` files produced by real runs, and the cost only from Cost Explorer 24 h after the run.
+> Every number below comes from a `reports/` file produced by a real run on the deployed dev
+> stage in ap-south-1. Empty cells have not been run yet. Cost is filled only from Cost Explorer
+> 24 h after the run.
 
-| Metric                                      | 500-request smoke run | 10,000-request run |
-| ------------------------------------------- | --------------------- | ------------------ |
-| Total requests                              | _pending_             | _pending_          |
-| Duration                                    | _pending_             | _pending_          |
-| Peak (target) / average rps                 | _pending_             | _pending_          |
-| Accepted (202)                              | _pending_             | _pending_          |
-| Tickets sold / capacity                     | _pending_             | _pending_          |
-| Rejected sold out (409 + REJECTED_SOLD_OUT) | _pending_             | _pending_          |
-| Failed payments (compensated)               | _pending_             | _pending_          |
-| Duplicates sent / caught                    | _pending_             | _pending_          |
-| API latency p50 / p95 / p99                 | _pending_             | _pending_          |
-| 5xx count                                   | _pending_             | _pending_          |
-| Invariants I1–I5                            | _pending_             | _pending_          |
-| Actual AWS cost (Cost Explorer, +24 h)      | _pending_             | _pending_          |
-| Report files                                | _pending_             | _pending_          |
+| Metric                                      | 500-request smoke run                  | 10,000-request run |
+| ------------------------------------------- | -------------------------------------- | ------------------ |
+| Total requests                              | 500                                    | _pending_          |
+| Duration                                    | 30 s (+31 s to settle)                 | _pending_          |
+| Peak (target) / average rps                 | 21 / 16.7                              | _pending_          |
+| Accepted (202)                              | 267                                    | _pending_          |
+| Tickets sold / capacity                     | 500 / 500                              | _pending_          |
+| Rejected sold out (409 + REJECTED_SOLD_OUT) | 96 + 38                                | _pending_          |
+| Failed payments (compensated)               | 17                                     | _pending_          |
+| Duplicates sent / caught                    | 35 / 28 (0 mismatches)                 | _pending_          |
+| API latency p50 / p95 / p99                 | 63 / 122 / 255 ms                      | _pending_          |
+| 5xx count                                   | **109** (Lambda throttling, see below) | _pending_          |
+| Invariants I1–I5                            | all PASS, DLQs empty                   | _pending_          |
+| Actual AWS cost (Cost Explorer, +24 h)      | _pending_                              | _pending_          |
+| Report files                                | `reports/2026-12-21T17-28-08-220Z-*`   | _pending_          |
 
 **Measured account limits** (from `npm run quotas`; spec §8.2): Step Functions StartExecution
 rate/burst in ap-south-1: 150 per second refill, bucket size 800 (measured 2026-12-21).
-Lambda concurrent executions: 10 (a new-account default; a quota increase is needed before the
-10,000-request load test, otherwise expect Lambda throttling). API Gateway account throttle: 10,000
-rate, 5,000 burst.
+Lambda concurrent executions: **10** for the whole account (AWS starts new accounts with reduced
+quotas). API Gateway account throttle: 10,000 rate, 5,000 burst.
+
+**What the 500-request run showed (2026-12-21).** The correctness checks all held: no oversell
+(500 sold of 500), every confirmed booking paid with exact tickets, no stuck holds, no
+duplicate bookings, empty DLQs, and 0 failed, timed-out or aborted saga executions. The k6
+thresholds **failed**, however: 109 requests (21.8%) got a 5xx. CloudWatch shows
+`SubmitBooking` was throttled exactly 109 times. With only 10 concurrent executions shared by
+every function, the backend Lambdas (payment 152 throttles, ticket generator 153, notifier 135) took the slots while the rush was arriving. The backend retried its own throttles
+(saga `Lambda.TooManyRequestsException` retries, EventBridge retries), which is why the
+invariants still held, but an API request has no retry, so it failed. The other errors in
+the run were expected: 20 fake-payment errors are the configured declines and timeouts, and 5
+`TransactionConflictException`s in the reserve-failure inspector were absorbed by its retry.
+A fair 10,000-request run needs the Lambda concurrency quota raised first; on this account
+that requires leaving the AWS Free plan, which is the account owner's decision.
 
 ## 6. Design decisions
 
