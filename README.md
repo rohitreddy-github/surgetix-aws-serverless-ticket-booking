@@ -199,10 +199,11 @@ npm run loadtest:teardown
 npm run deploy:cicd   # OIDC provider + deploy role (may only assume cdk-* roles) + int-test role
 ```
 
-Then in GitHub → Settings → Secrets and variables → Actions: **Variables**
-`AWS_DEPLOY_ROLE_ARN` and `AWS_INT_TEST_ROLE_ARN`, and **Secrets** `SURGETIX_ALERT_EMAIL` and
-`SURGETIX_SES_FROM_EMAIL`. The e-mails are secrets only because Actions logs of a public repo are
-public and secrets are masked there; no AWS credential is stored in GitHub. Pull requests run `ci.yml` (lint, typecheck, tests, synth, gitleaks).
+Then in GitHub → Settings → Secrets and variables → Actions → **Secrets**:
+`AWS_DEPLOY_ROLE_ARN`, `AWS_INT_TEST_ROLE_ARN`, `SURGETIX_ALERT_EMAIL`, `SURGETIX_SES_FROM_EMAIL`.
+None is an AWS credential (OIDC means no key is stored in GitHub). They are secrets only because
+Actions logs of a public repo are public and only secrets are masked there. For the same reason
+the workflow masks the account ID and prints only stack status lines from `cdk deploy`. Pull requests run `ci.yml` (lint, typecheck, tests, synth, gitleaks).
 Pushes to `main` run `deploy.yml` (deploy, then integration tests).
 
 ### Destroy

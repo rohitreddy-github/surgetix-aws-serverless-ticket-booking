@@ -4,13 +4,14 @@
 # One-time setup (see README "CI/CD"):
 #   1. npm run deploy:cicd   (creates the OIDC provider + the two roles below)
 #   2. GitHub repo -> Settings -> Secrets and variables -> Actions:
-#      *Variables* (not sensitive):
+#      *Secrets* (none is an AWS credential; they are secrets only because Actions logs of a
+#      public repo are public and only secrets are masked there):
 #        AWS_DEPLOY_ROLE_ARN      = output DeployRoleArn of SurgeTix-Cicd
 #        AWS_INT_TEST_ROLE_ARN    = output IntegrationTestRoleArn of SurgeTix-CiTestAccess-dev
-#      *Secrets* (personal data; secrets are masked in the public Actions logs, variables
-#      are not). These are e-mail addresses, not AWS credentials:
 #        SURGETIX_ALERT_EMAIL     = budget/alarm e-mail
 #        SURGETIX_SES_FROM_EMAIL  = verified SES sender
+#      The account ID is masked too (mask-aws-account-id), and the deploy step prints only
+#      stack status lines, so the API URL and Cognito IDs never reach the public log.
 #
 # NOTE: jobs deliberately do NOT use a GitHub `environment:`. With an environment the OIDC
 # `sub` claim becomes repo:<repo>:environment:<name>, which would not match the IAM trust
@@ -64,11 +65,21 @@ jobs:
       - name: Assume the deploy role via OIDC
         uses: aws-actions/configure-aws-credentials@v5
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
           role-session-name: surgetix-deploy-${{ github.run_id }}
       # The deploy role can only assume the CDK bootstrap roles (cdk-*).
-      - run: npm run deploy
+      # Full output stays on the runner: the stack outputs (API URL, Cognito pool and client
+      # IDs) must not appear in a public log, since the user pool allows self sign-up.
+      - name: Deploy (log shows stack status and errors only)
+        run: |
+          if npm run deploy > deploy.log 2>&1; then
+            grep -E '✅|❌' deploy.log || true
+          else
+            grep -E '❌|FAILED|Error|error' deploy.log | grep -vE 'execute-api|UserPool' | head -60
+            exit 1
+          fi
 
   integration-tests:
     needs: deploy
@@ -84,8 +95,9 @@ jobs:
       - name: Assume the least-privilege integration-test role via OIDC
         uses: aws-actions/configure-aws-credentials@v5
         with:
-          role-to-assume: ${{ vars.AWS_INT_TEST_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_INT_TEST_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
           role-session-name: surgetix-int-tests-${{ github.run_id }}
       # Reads stack outputs via cloudformation:DescribeStacks (no outputs file in CI).
       - run: npm run test:int
