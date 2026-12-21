@@ -73,6 +73,11 @@ EventBridge Pipes **cannot set the execution name**: the Step Functions target o
   `PENDING`, and the execution ends in `AlreadyHandled` without touching inventory or money.
 - The saga's first state normalizes all shapes Pipes may deliver (a record or a one-element
   array; a JSON-string or already-parsed body).
+- **No input template** (found on the first real deploy, 2026-12-21). The original
+  `inputTemplate: '<$.body>'` made Pipes render the parsed body with unquoted keys, and every
+  `StartExecution` failed with `InvalidExecutionInput` ("was expecting double-quote to start
+  field name"), so all bookings stayed `PENDING` and the messages went to the DLQ. The Pipe
+  now passes the raw record batch and `NormalizeInput` parses `body` with `$parse`.
 
 **Alternative considered.** An SQS-triggered "starter" Lambda that calls `StartExecution` with
 `name = bookingId`. It gives name-based dedup, but it is glue code: exactly what Pipes exist

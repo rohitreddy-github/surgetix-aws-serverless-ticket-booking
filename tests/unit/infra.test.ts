@@ -286,14 +286,20 @@ describe('booking pipeline wiring', () => {
     });
   });
 
-  it('Pipe: SQS -> Step Functions, batch size 1, FIRE_AND_FORGET', () => {
-    templateFor('SurgeTix-dev-Booking').hasResourceProperties('AWS::Pipes::Pipe', {
+  it('Pipe: SQS -> Step Functions, batch size 1, FIRE_AND_FORGET, raw records (no template)', () => {
+    const template = templateFor('SurgeTix-dev-Booking');
+    template.hasResourceProperties('AWS::Pipes::Pipe', {
       SourceParameters: { SqsQueueParameters: { BatchSize: 1 } },
       TargetParameters: {
         StepFunctionStateMachineParameters: { InvocationType: 'FIRE_AND_FORGET' },
-        InputTemplate: '<$.body>',
       },
     });
+    // A '<$.body>' input template produced non-JSON input in real AWS; the saga parses
+    // the raw SQS record itself (see saga.test.ts, "accepts the EventBridge Pipes shapes").
+    const pipes = Object.values(template.findResources('AWS::Pipes::Pipe'));
+    for (const pipe of pipes) {
+      expect(pipe.Properties.TargetParameters.InputTemplate).toBeUndefined();
+    }
   });
 
   it('Standard workflow with X-Ray and ERROR-only logging', () => {

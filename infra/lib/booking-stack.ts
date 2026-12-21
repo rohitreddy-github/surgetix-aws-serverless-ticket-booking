@@ -218,8 +218,9 @@ export class BookingStack extends Stack {
       target: this.stateMachine.stateMachineArn,
       targetParameters: {
         stepFunctionStateMachineParameters: { invocationType: 'FIRE_AND_FORGET' },
-        // Pipes parses a JSON SQS body, so this passes the booking request object through.
-        inputTemplate: '<$.body>',
+        // No inputTemplate: '<$.body>' rendered the parsed body with UNQUOTED keys, which
+        // StartExecution rejects (InvalidExecutionInput). The raw batch, a one-element array
+        // of SQS records with a JSON-string body, is parsed by the saga's NormalizeInput.
       },
     });
     pipe.node.addDependency(pipeRole);
