@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-21T17:23:04.511Z",
+  "eventId": "01MACT0972Q1QMK4EF2VY34P5H",
+  "pass": true,
+  "checks": [
+    {
+      "id": "I1",
+      "name": "No oversell",
+      "pass": true,
+      "details": "sold 5 + held 0 <= capacity 5; available 0 (expected 0)"
+    },
+    {
+      "id": "I2",
+      "name": "Ticket <=> payment",
+      "pass": true,
+      "details": "2 confirmed bookings all paid with exact tickets; no charge without a ticket"
+    },
+    {
+      "id": "I3",
+      "name": "No stuck holds",
+      "pass": true,
+      "details": "all 4 bookings final within 15 min"
+    },
+    {
+      "id": "I4",
+      "name": "Idempotency",
+      "pass": true,
+      "details": "0 duplicate bookings; 0 bookingIds not derived from the key; 0 duplicate tickets; no load-test data"
+    },
+    {
+      "id": "I5",
+      "name": "Conservation",
+      "pass": true,
+      "details": "sum(confirmed quantity) 5 vs soldCount 5; heldCount 0; tickets 5"
+    },
+    {
+      "id": "DLQ",
+      "name": "Dead-letter queues empty",
+      "pass": true,
+      "details": "booking-requests-dlq: 0, saga-failures: 0, event-consumers-dlq: 0"
+    }
+  ],
+  "stats": {
+    "capacity": 5,
+    "ticketsSold": 5,
+    "bookingsAccepted": 4,
+    "confirmed": 2,
+    "rejectedSoldOut": 1,
+    "failedPayment": 1,
+    "expired": 0,
+    "rejectedInvalid": 0,
+    "paymentsRefunded": 0,
+    "eventSoldOutFlag": "true"
+  }
+}
