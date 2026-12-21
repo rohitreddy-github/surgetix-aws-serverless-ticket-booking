@@ -3,7 +3,7 @@
 **A serverless flash-sale ticketing backend on AWS that never oversells, never loses a payment,
 and never strands inventory, even when thousands of people hit "buy" at the same second.**
 
-> **Status:** code complete and verified offline (118 unit tests incl. a simulation of every saga
+> **Status:** code complete and verified offline (119 unit tests incl. a simulation of every saga
 > path, `cdk synth` clean, k6 script dry-run against a local mock). **Not yet deployed:** every
 > number in the results section below is still empty and will only be filled from real runs.
 

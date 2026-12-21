@@ -62,6 +62,17 @@ describe('BookingSaga definition (static)', () => {
     expect(def.States.ReleaseTickets!.Resource).toContain('aws-sdk:dynamodb:transactWriteItems');
   });
 
+  it('uses Step Functions SDK field casing for DynamoDB values (Bool, not BOOL)', () => {
+    // Step Functions SDK integrations PascalCase the AttributeValue members (S, N, Bool,
+    // Null, Ss, Ns, Bs). The all-caps SDK names are rejected at deploy time with
+    // SCHEMA_VALIDATION_FAILED, which synth cannot catch.
+    for (const [name, state] of Object.entries(def.States)) {
+      if (!String(state.Resource ?? '').includes('aws-sdk:dynamodb:')) continue;
+      const args = JSON.stringify(state.Arguments ?? {});
+      expect(args, name).not.toMatch(/"(BOOL|NULL|SS|NS|BS)":/);
+    }
+  });
+
   it('retries ConfirmBooking at least 5 times before parking it for a manual fix', () => {
     const retry = def.States.ConfirmBooking!.Retry ?? [];
     expect(retry[0]?.MaxAttempts).toBeGreaterThanOrEqual(5);

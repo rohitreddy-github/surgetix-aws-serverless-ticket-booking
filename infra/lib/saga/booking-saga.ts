@@ -255,7 +255,7 @@ export class BookingSaga extends Construct {
               UpdateExpression:
                 'SET heldCount = heldCount - :q, available = available + :q, soldOut = :false',
               ConditionExpression: 'heldCount >= :q',
-              ExpressionAttributeValues: { ':q': N(q), ':false': { BOOL: false } },
+              ExpressionAttributeValues: { ':q': N(q), ':false': { Bool: false } },
             },
           },
           {
