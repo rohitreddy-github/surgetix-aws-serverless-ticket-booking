@@ -171,7 +171,7 @@ duplicate, decline, timeout, expired hold, confirm failure, compensation failure
 - `surgetix-github-deploy` may **only** assume the CDK bootstrap roles (`cdk-*`), as the spec requires.
 - Integration tests need data-plane access (Cognito admin, DynamoDB, invoke the sweeper),
   so they use a **separate** least-privilege role scoped to this stage's resources.
-- Both trust only `repo:rohitreddy-github/surgetix-aws-serverless-ticket-booking:ref:refs/heads/main`. Jobs do not use a
+- Both trust only `repo:rohitreddy-github@178769623/surgetix-aws-serverless-ticket-booking@1506024073:ref:refs/heads/main` (GitHub's immutable subject format: owner and repo IDs are pinned, so a re-created repo with the same name cannot assume the roles; the first CI run failed until the trust used this form). Jobs do not use a
   GitHub `environment:`, because that changes the OIDC `sub` claim and would break the trust.
 
 ## ADR-014: Smaller deviations

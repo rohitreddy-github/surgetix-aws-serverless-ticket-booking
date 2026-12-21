@@ -22,8 +22,10 @@ function githubPrincipal(provider: IOidcProvider, config: SurgeTixConfig): WebId
   return new WebIdentityPrincipal(provider.oidcProviderArn, {
     StringEquals: {
       [`${GITHUB_OIDC_HOST}:aud`]: 'sts.amazonaws.com',
-      // ONLY the main branch of this one repository may assume the role.
-      [`${GITHUB_OIDC_HOST}:sub`]: `repo:${config.githubRepo}:ref:refs/heads/${config.githubBranch}`,
+      // ONLY the main branch of this one repository may assume the role. With the immutable
+      // subject format the prefix pins the owner and repo IDs, so a deleted-and-recreated
+      // repo of the same name cannot assume it.
+      [`${GITHUB_OIDC_HOST}:sub`]: `${config.githubSubjectPrefix ?? `repo:${config.githubRepo}`}:ref:refs/heads/${config.githubBranch}`,
     },
   });
 }

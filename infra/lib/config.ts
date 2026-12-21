@@ -27,6 +27,14 @@ export const ConfigSchema = z.object({
   allowTestOverrides: z.boolean(),
   githubRepo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
   githubBranch: z.string(),
+  // The OIDC `sub` claim prefix GitHub sends for this repo. Repos using GitHub's immutable
+  // subject format send repo:<owner>@<ownerId>/<repo>@<repoId>; read the exact value from
+  // `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` (sub_claim_prefix).
+  // Defaults to the classic repo:<owner>/<repo>.
+  githubSubjectPrefix: z
+    .string()
+    .regex(/^repo:/)
+    .optional(),
   // Set this if the account ALREADY has a GitHub OIDC provider (only one per URL is allowed).
   githubOidcProviderArn: z.string().optional(),
 });

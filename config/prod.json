@@ -12,5 +12,6 @@
   "corsAllowOrigin": "https://surgetix.example.com",
   "allowTestOverrides": false,
   "githubRepo": "rohitreddy-github/surgetix-aws-serverless-ticket-booking",
-  "githubBranch": "main"
+  "githubBranch": "main",
+  "githubSubjectPrefix": "repo:rohitreddy-github@178769623/surgetix-aws-serverless-ticket-booking@1506024073"
 }
