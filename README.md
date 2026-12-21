@@ -123,7 +123,10 @@ covered by [tests/unit/saga.test.ts](tests/unit/saga.test.ts). Those tests execu
 | Report files                                | _pending_             | _pending_          |
 
 **Measured account limits** (from `npm run quotas`; spec §8.2): Step Functions StartExecution
-rate/burst in ap-south-1: _pending_. Lambda concurrency: _pending_.
+rate/burst in ap-south-1: 150 per second refill, bucket size 800 (measured 2026-12-21).
+Lambda concurrent executions: 10 (a new-account default; a quota increase is needed before the
+10,000-request load test, otherwise expect Lambda throttling). API Gateway account throttle: 10,000
+rate, 5,000 burst.
 
 ## 6. Design decisions
 
