@@ -253,7 +253,7 @@ describe('security (spec §9)', () => {
               StringEquals: {
                 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
                 'token.actions.githubusercontent.com:sub':
-                  'repo:rohitreddy-github/surgetix:ref:refs/heads/main',
+                  'repo:rohitreddy-github/surgetix-aws-serverless-ticket-booking:ref:refs/heads/main',
               },
             },
           }),

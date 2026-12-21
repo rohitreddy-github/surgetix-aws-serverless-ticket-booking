@@ -11,6 +11,6 @@
   "pipeBatchSize": 1,
   "corsAllowOrigin": "https://surgetix.example.com",
   "allowTestOverrides": false,
-  "githubRepo": "rohitreddy-github/surgetix",
+  "githubRepo": "rohitreddy-github/surgetix-aws-serverless-ticket-booking",
   "githubBranch": "main"
 }
