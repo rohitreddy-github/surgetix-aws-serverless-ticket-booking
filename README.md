@@ -6,7 +6,9 @@ and never strands inventory, even when thousands of people hit "buy" at the same
 > **Status (2026-12-21):** deployed to a dev stage in ap-south-1. 119 unit tests (incl. a
 > simulation of every saga path) and 11 integration tests against the real stage pass; a real
 > confirmation e-mail was sent; the 500-request load test passed every invariant but hit Lambda
-> throttling (account concurrency 10, see section 5). The 10,000-request run has not been done.
+> throttling (account concurrency 10, see section 5). CI/CD works: a push to `main` runs the
+> checks, deploys through GitHub OIDC (no stored AWS keys) and runs the integration tests.
+> The 10,000-request run has not been done.
 
 ---
 
