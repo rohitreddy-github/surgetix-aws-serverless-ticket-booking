@@ -1,6 +1,6 @@
 /**
  * npm run estimate -- --total 10000 [--capacity 500]
- * Prints a rough upper-bound cost for one load-test run (spec §10.5).
+ * Prints a rough upper-bound cost for one load-test run.
  */
 import { intArg, parseArgs } from './lib/args';
 import { estimateCost } from './lib/estimate';

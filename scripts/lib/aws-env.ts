@@ -25,7 +25,7 @@ export function profileExists(name = AWS_PROFILE_NAME): boolean {
 }
 
 /**
- * All local commands use the named profile `surgetix` (spec §3.1). In CI the OIDC
+ * All local commands use the named profile `surgetix`. In CI the OIDC
  * credentials come from the environment, so no profile is set there.
  * Credentials are never read, printed or written by our scripts: the AWS SDK resolves them.
  */

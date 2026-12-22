@@ -1,7 +1,7 @@
 /**
  * npm run verify:destroyed [-- --delete-log-groups]
  *
- * After `npm run destroy`, proves nothing billable is left (spec §3.6):
+ * After `npm run destroy`, proves nothing billable is left:
  *   1. no SurgeTix CloudFormation stacks remain
  *   2. no resources tagged project=surgetix remain (Resource Groups Tagging API)
  *   3. no leftover Lambda log groups named after our stacks (e.g. the CDK custom-resource

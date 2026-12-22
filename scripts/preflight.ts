@@ -1,6 +1,6 @@
 /**
  * Runs before `npm run deploy`. Stops if config/dev.json still has placeholder e-mails
- * (spec §12) and reminds about SES sandbox verification.
+ * and reminds about SES sandbox verification.
  */
 import { hasPlaceholderEmails, loadConfig } from '../infra/lib/config';
 

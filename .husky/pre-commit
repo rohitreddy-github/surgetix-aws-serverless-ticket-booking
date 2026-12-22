@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Pre-commit secret scan (spec §3.1). Blocks the commit if gitleaks finds a secret.
+# Pre-commit secret scan. Blocks the commit if gitleaks finds a secret.
 GL="$(command -v gitleaks 2>/dev/null || true)"
 if [ -z "$GL" ] && [ -n "$LOCALAPPDATA" ]; then
   # Windows winget install location (PATH may not be refreshed yet).

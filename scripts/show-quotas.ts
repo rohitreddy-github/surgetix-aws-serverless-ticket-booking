@@ -2,7 +2,7 @@
  * npm run quotas
  *
  * Prints the account's real limits that matter for a flash sale in ap-south-1, so the
- * README records measured values instead of assumptions (spec §8.2):
+ * README records measured values instead of assumptions:
  *   - Step Functions StartExecution rate/burst (Pipes retries when throttled)
  *   - Lambda concurrent executions (new accounts can be as low as 10!)
  *   - API Gateway account throttle

@@ -1,5 +1,5 @@
 /**
- * Pure evaluation of the SurgeTix correctness invariants (spec §6). No AWS calls here:
+ * Pure evaluation of the SurgeTix correctness invariants. No AWS calls here:
  * check-invariants.ts loads the data, this module judges it (and is unit tested).
  */
 import {

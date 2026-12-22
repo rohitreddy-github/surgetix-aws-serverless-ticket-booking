@@ -1,6 +1,6 @@
 /**
  * Thin wrapper around the CDK CLI that applies the `surgetix` AWS profile locally
- * (spec §3.1) and nothing in CI. Usage: tsx scripts/cdk.ts <cdk args...>
+ * and nothing in CI. Usage: tsx scripts/cdk.ts <cdk args...>
  */
 import { spawnSync } from 'node:child_process';
 import { AWS_PROFILE_NAME, hasEnvCredentials, profileExists } from './lib/aws-env';

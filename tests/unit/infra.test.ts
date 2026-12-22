@@ -17,7 +17,7 @@ type Resources = Record<string, { Type: string; Properties?: Record<string, unkn
 const resourcesOf = (stack: string): Resources =>
   templateFor(stack).toJSON().Resources as Resources;
 
-describe('cost & safety guardrails (spec §3)', () => {
+describe('cost & safety guardrails', () => {
   it('synthesizes all stacks', () => {
     const names = synthApp().node.children.map((c) => c.node.id);
     expect(names).toEqual(expect.arrayContaining(STACKS));
@@ -128,7 +128,7 @@ describe('cost & safety guardrails (spec §3)', () => {
   });
 });
 
-describe('security (spec §9)', () => {
+describe('security', () => {
   it('tickets bucket: public access blocked, SSE-S3, TLS enforced, 30-day expiry', () => {
     const t = templateFor('SurgeTix-dev-Data');
     t.hasResourceProperties('AWS::S3::Bucket', {

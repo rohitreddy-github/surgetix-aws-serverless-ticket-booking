@@ -1,5 +1,5 @@
 /**
- * Integration tests against the DEPLOYED dev stage (spec §10.2): npm run test:int
+ * Integration tests against the DEPLOYED dev stage: npm run test:int
  * Requires: npm run deploy (writes cdk-outputs.json) and the `surgetix` AWS profile
  * locally, or the CI integration-test role in GitHub Actions.
  */

@@ -1,7 +1,7 @@
 /**
  * npm run smoke:email -- --to <verified-address>
  *
- * M5 check (spec section 13): sends ONE real booking confirmation e-mail to a real inbox.
+ * Sends ONE real booking confirmation e-mail to a real inbox.
  * The integration tests only mail the SES simulator, so this is the only path that proves a
  * human receives the e-mail and that its ticket links work.
  *

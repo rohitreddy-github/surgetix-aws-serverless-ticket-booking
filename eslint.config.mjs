@@ -1,4 +1,4 @@
-// ESLint 9+ flat config (replaces the legacy .eslintrc named in the spec).
+// ESLint 9+ flat config.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';

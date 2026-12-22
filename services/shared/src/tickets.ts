@@ -1,4 +1,4 @@
-/** ticketId = `<bookingId>#<n>` for n = 1..quantity (spec §7.3). */
+/** ticketId = `<bookingId>#<n>` for n = 1..quantity. */
 export function ticketIdFor(bookingId: string, ticketNumber: number): string {
   return `${bookingId}#${ticketNumber}`;
 }

@@ -31,7 +31,7 @@ export class DataStack extends Stack {
     const common = {
       billingMode: BillingMode.PAY_PER_REQUEST,
       removalPolicy,
-      // PITR costs money: off in dev, on in prod (spec §9).
+      // PITR costs money: off in dev, on in prod.
       pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: isProd(config) },
     };
 

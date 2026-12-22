@@ -1,7 +1,6 @@
 # Design decisions (short ADRs)
 
-Each entry: the context, the decision, and what it costs. Where the build deviates from
-`SURGETIX_SPEC.md`, the entry says so and explains why.
+Each entry: the context, the decision, and what it costs.
 
 ---
 
@@ -20,9 +19,9 @@ write ceiling of roughly 1,000 WCU/s. The SQS buffer and the Pipe's controlled h
 saga keep the write rate below that ceiling instead of letting the burst reach DynamoDB
 directly. A seat map would need one item per seat (stretch goal).
 
-## ADR-002: An explicit `available` counter (deviation from spec §8.3)
+## ADR-002: An explicit `available` counter
 
-**Context.** The spec writes the reserve guard as `soldCount + heldCount + :q <= capacity`.
+**Context.** The natural reserve guard is `soldCount + heldCount + :q <= capacity`.
 DynamoDB condition expressions **cannot do arithmetic**, so that expression is rejected by the API.
 
 **Decision.** Store `available = capacity - soldCount - heldCount` as its own attribute and
@@ -41,7 +40,7 @@ so any drift would be caught.
 ## ADR-003: Separate tables instead of single-table design
 
 **Decision.** `Events`, `Bookings`, `Tickets`, plus `Payments` owned by the fake payment
-provider (the spec lists it in §8.4). Each table holds one kind of thing.
+provider. Each table holds one kind of thing.
 
 **Why.** Clarity for readers and for the invariant checker. There are few access patterns
 (by id, by user, by status + hold expiry, tickets by booking), so single-table design would add
@@ -59,7 +58,7 @@ cost. A Standard-vs-Express comparison run is a stretch goal.
 
 ## ADR-005: EventBridge Pipes: batch size 1, FIRE_AND_FORGET, no execution names
 
-**Context.** The spec wanted `execution name = bookingId` for workflow-level idempotency.
+**Context.** The obvious design is `execution name = bookingId` for workflow-level idempotency.
 EventBridge Pipes **cannot set the execution name**: the Step Functions target only accepts
 `InvocationType`. Pipes also start **one execution per batch**.
 
@@ -83,16 +82,16 @@ EventBridge Pipes **cannot set the execution name**: the Step Functions target o
 `name = bookingId`. It gives name-based dedup, but it is glue code: exactly what Pipes exist
 to remove. With the conditional transition, the name would add nothing to correctness.
 
-## ADR-006: userId = Cognito username, not `sub` (deviation from spec §8.1)
+## ADR-006: userId = Cognito username, not `sub`
 
-**Context.** The spec reads `userId` from `sub`, but also relies on readable userIds:
+**Context.** The usual choice is to read `userId` from `sub`, but the system relies on readable userIds:
 `test-decline-*` and `test-timeout-*` (fake payment overrides) and `loadtest-*` (notifier
 skips e-mail). `sub` is a random UUID, so those prefixes could never appear.
 
 **Decision.** userId = the `cognito:username` claim. It is unique and immutable in the pool.
 Users sign in with username **or** e-mail (e-mail sign-in is kept as an alias).
 The test overrides only work when `allowTestOverrides` is true (dev only, false in
-`config/prod.json`). Two prefixes were added beyond the spec: `test-slow-*` (the provider
+`config/prod.json`). Two more prefixes exist: `test-slow-*` (the provider
 takes ~20 s, to test a payment that lands after the hold expired) and `test-success-*`
 (always approved). The second was added after a CI run failed because the happy-path test
 user hit the dev config's random 10% decline; tests that expect `CONFIRMED` must not depend
@@ -115,7 +114,7 @@ parsing error strings:
   jittered backoff (1..2^attempt s, max 8 s), up to 8 attempts. Then `GAVE_UP`: the booking
   becomes `EXPIRED` with reason `RESERVE_CONTENTION`. Nothing was held, so no compensation.
 
-For the same reason `ConfirmBooking` retries **10** times with full jitter (the spec said 5).
+For the same reason `ConfirmBooking` retries **10** times with full jitter.
 Confirm also touches the hot item, and a paid booking must not be lost.
 
 ## ADR-008: Void payment before releasing tickets
@@ -125,7 +124,7 @@ charged") before `ReleaseTickets`. After a clean decline it is a no-op. It prote
 **no lost money** guarantee against ambiguous failures: a timeout or crash _after_ the
 provider charged, or `MarkPaid` failing after a successful charge.
 
-The spec's special case is also handled. If payment succeeds but the sweeper already expired
+A special case is also handled. If payment succeeds but the sweeper already expired
 the hold, `MarkPaid`'s condition fails. The saga then refunds and marks the booking
 `FAILED_PAYMENT` / `HOLD_EXPIRED_REFUNDED`; the sweeper has already released the tickets.
 
@@ -172,7 +171,7 @@ duplicate, decline, timeout, expired hold, confirm failure, compensation failure
 
 ## ADR-013: CI uses two OIDC roles; no GitHub environments
 
-- `surgetix-github-deploy` may **only** assume the CDK bootstrap roles (`cdk-*`), as the spec requires.
+- `surgetix-github-deploy` may **only** assume the CDK bootstrap roles (`cdk-*`).
 - Integration tests need data-plane access (Cognito admin, DynamoDB, invoke the sweeper),
   so they use a **separate** least-privilege role scoped to this stage's resources.
 - Both trust only `repo:rohitreddy-github@178769623/surgetix-aws-serverless-ticket-booking@1506024073:ref:refs/heads/main` (GitHub's immutable subject format: owner and repo IDs are pinned, so a re-created repo with the same name cannot assume the roles; the first CI run failed until the trust used this form). Jobs do not use a
@@ -187,7 +186,7 @@ duplicate, decline, timeout, expired hold, confirm failure, compensation failure
 - **Idempotency-Key may not contain `:`.** The id hashes `userId + ":" + key` and Cognito
   usernames may contain `:`. Banning it in keys keeps the derivation injective, so two
   users can never collide.
-- **k6 threshold.** The spec's `http_req_failed{expected_response:false} < 1%` is
+- **k6 threshold.** A threshold of `http_req_failed{expected_response:false} < 1%` would be
   degenerate: that sub-metric only contains failures. The script marks 200/202/409 as
   expected and uses `http_req_failed < 1%`, plus `status_5xx count < 1`.
 - **Load-test token file** `loadtest/.tokens.json` is git-ignored; passwords never touch disk.

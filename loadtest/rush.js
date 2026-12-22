@@ -1,4 +1,4 @@
-// k6 flash-sale rush (spec §10.3). Run through `npm run loadtest:run -- --total 500`.
+// k6 flash-sale rush. Run through `npm run loadtest:run -- --total 500`.
 //
 // Scenario "rush": ramping-arrival-rate from 0 to the target rate over RAMP_SECONDS (default
 // 10 s), held for HOLD_SECONDS (default 20 s). The target rate is chosen so that exactly TOTAL

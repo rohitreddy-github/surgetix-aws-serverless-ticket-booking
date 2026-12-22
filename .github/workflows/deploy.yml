@@ -15,7 +15,7 @@
 #
 # NOTE: jobs deliberately do NOT use a GitHub `environment:`. With an environment the OIDC
 # `sub` claim becomes repo:<repo>:environment:<name>, which would not match the IAM trust
-# condition repo:<repo>:ref:refs/heads/main (spec �9).
+# condition repo:<repo>:ref:refs/heads/main.
 name: deploy
 
 on:

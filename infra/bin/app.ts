@@ -39,7 +39,7 @@ export function buildApp(app: App = new App()): App {
     booking,
   });
 
-  // Cost-allocation + ownership tags on EVERY resource (spec §3.3).
+  // Cost-allocation + ownership tags on EVERY resource.
   Tags.of(app).add('project', 'surgetix');
   Tags.of(app).add('env', config.stage);
   Tags.of(app).add('owner', 'rohit');

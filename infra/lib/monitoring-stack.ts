@@ -27,7 +27,7 @@ export interface MonitoringStackProps extends StackProps {
 }
 
 /**
- * Deliberately minimal (spec §11): ONE dashboard with 6 widgets and TWO alarms.
+ * Deliberately minimal: ONE dashboard with 6 widgets and TWO alarms.
  * This is not an observability project.
  */
 export class MonitoringStack extends Stack {

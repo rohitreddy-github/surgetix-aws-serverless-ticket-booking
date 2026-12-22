@@ -5,7 +5,7 @@
  * A longer hold sends the same total at a lower rate.
  *
  * 1. Safety: runs above 500 requests print the cost estimate and require --yes
- *    (spec §3.5: always run the 500-request smoke test first and confirm the big one).
+ *    (always run the 500-request smoke test first and confirm the big one).
  * 2. Runs k6 (loadtest/rush.js).
  * 3. Waits until the system settles (no in-flight bookings, empty queue; max 15 min).
  * 4. Runs the invariant checker and writes reports/<timestamp>-<eventId>.{json,md}.

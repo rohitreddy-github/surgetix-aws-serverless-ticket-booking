@@ -1,4 +1,4 @@
-/** Booking lifecycle. See SURGETIX_SPEC.md §7.2 and docs/architecture.md. */
+/** Booking lifecycle. See docs/architecture.md. */
 export const BookingStatus = {
   PENDING: 'PENDING',
   HELD: 'HELD',
