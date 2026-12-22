@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-22T07:25:48.500Z",
+  "eventId": "01MAEA6YKENMBES93EE42ZYYKM",
+  "pass": true,
+  "checks": [
+    {
+      "id": "I1",
+      "name": "No oversell",
+      "pass": true,
+      "details": "sold 500 + held 0 <= capacity 500; available 0 (expected 0)"
+    },
+    {
+      "id": "I2",
+      "name": "Ticket <=> payment",
+      "pass": true,
+      "details": "205 confirmed bookings all paid with exact tickets; no charge without a ticket"
+    },
+    {
+      "id": "I3",
+      "name": "No stuck holds",
+      "pass": true,
+      "details": "all 262 bookings final within 15 min"
+    },
+    {
+      "id": "I4",
+      "name": "Idempotency",
+      "pass": true,
+      "details": "0 duplicate bookings; 0 bookingIds not derived from the key; 0 duplicate tickets; 33 duplicate requests sent, 32 returned the original booking, 0 mismatches"
+    },
+    {
+      "id": "I5",
+      "name": "Conservation",
+      "pass": true,
+      "details": "sum(confirmed quantity) 500 vs soldCount 500; heldCount 0; tickets 500"
+    },
+    {
+      "id": "DLQ",
+      "name": "Dead-letter queues empty",
+      "pass": true,
+      "details": "booking-requests-dlq: 0, saga-failures: 0, event-consumers-dlq: 0"
+    }
+  ],
+  "stats": {
+    "capacity": 500,
+    "ticketsSold": 500,
+    "bookingsAccepted": 262,
+    "confirmed": 205,
+    "rejectedSoldOut": 33,
+    "failedPayment": 24,
+    "expired": 0,
+    "rejectedInvalid": 0,
+    "paymentsRefunded": 0,
+    "eventSoldOutFlag": "true",
+    "totalRequests": 350,
+    "http202": 262,
+    "http200": 32,
+    "http409": 24,
+    "http4xxOther": 0,
+    "http5xx": 32,
+    "duplicatesSent": 33,
+    "duplicatesDeduplicated": 32,
+    "p50ms": 68,
+    "p95ms": 156,
+    "p99ms": 776,
+    "targetPeakRps": 15,
+    "avgRps": 11.7,
+    "durationSeconds": 30
+  }
+}

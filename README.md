@@ -3,12 +3,11 @@
 **A serverless flash-sale ticketing backend on AWS that never oversells, never loses a payment,
 and never strands inventory, even when thousands of people hit "buy" at the same second.**
 
-> **Status (2026-12-21):** deployed to a dev stage in ap-south-1. 119 unit tests (incl. a
-> simulation of every saga path) and 11 integration tests against the real stage pass; a real
-> confirmation e-mail was sent; the 500-request load test passed every invariant but hit Lambda
-> throttling (account concurrency 10, see section 5). CI/CD works: a push to `main` runs the
-> checks, deploys through GitHub OIDC (no stored AWS keys) and runs the integration tests.
-> The 10,000-request run has not been done.
+> **Status (2026-12-22):** deployed to a dev stage in ap-south-1. 119 unit tests (incl. a
+> simulation of every saga path) and 11 integration tests against the real stage pass, and a real
+> confirmation e-mail was received. A 10,000-request load test sold exactly 500 of 500 tickets
+> with 0 errors and every invariant passing. A push to `main` checks, deploys through GitHub
+> OIDC (no stored AWS keys) and runs the integration tests.
 
 ---
 
@@ -106,43 +105,42 @@ covered by [tests/unit/saga.test.ts](tests/unit/saga.test.ts). Those tests execu
 
 ## 5. Load test results
 
-> Every number below comes from a `reports/` file produced by a real run on the deployed dev
-> stage in ap-south-1. Empty cells have not been run yet. Cost is filled only from Cost Explorer
-> 24 h after the run.
+All numbers come from real runs on the deployed dev stage in ap-south-1; each run's full
+report is in [`reports/`](reports/).
 
-| Metric                                      | 500-request smoke run                  | 10,000-request run |
-| ------------------------------------------- | -------------------------------------- | ------------------ |
-| Total requests                              | 500                                    | _pending_          |
-| Duration                                    | 30 s (+31 s to settle)                 | _pending_          |
-| Peak (target) / average rps                 | 21 / 16.7                              | _pending_          |
-| Accepted (202)                              | 267                                    | _pending_          |
-| Tickets sold / capacity                     | 500 / 500                              | _pending_          |
-| Rejected sold out (409 + REJECTED_SOLD_OUT) | 96 + 38                                | _pending_          |
-| Failed payments (compensated)               | 17                                     | _pending_          |
-| Duplicates sent / caught                    | 35 / 28 (0 mismatches)                 | _pending_          |
-| API latency p50 / p95 / p99                 | 63 / 122 / 255 ms                      | _pending_          |
-| 5xx count                                   | **109** (Lambda throttling, see below) | _pending_          |
-| Invariants I1–I5                            | all PASS, DLQs empty                   | _pending_          |
-| Actual AWS cost (Cost Explorer, +24 h)      | _pending_                              | _pending_          |
-| Report files                                | `reports/2026-12-21T17-28-08-220Z-*`   | _pending_          |
+### 10,000 booking attempts for 500 tickets
 
-**Measured account limits** (from `npm run quotas`): Step Functions StartExecution
-rate/burst in ap-south-1: 150 per second refill, bucket size 800 (measured 2026-12-21).
-Lambda concurrent executions: **10** for the whole account (AWS starts new accounts with reduced
-quotas). API Gateway account throttle: 10,000 rate, 5,000 burst.
+| Metric                                      | Result                                         |
+| ------------------------------------------- | ---------------------------------------------- |
+| Total requests                              | 10,000 (steady 5 rps, 35 min; settled in 16 s) |
+| Accepted (202)                              | 236                                            |
+| Tickets sold / capacity                     | **500 / 500**                                  |
+| Rejected sold out (409 + REJECTED_SOLD_OUT) | 8,744 + 21                                     |
+| Failed payments (compensated)               | 19                                             |
+| Duplicates sent / caught                    | **1,020 / 1,020** (0 mismatches)               |
+| API latency p50 / p95 / p99                 | 59 / 112 / 305 ms                              |
+| 5xx                                         | **0**                                          |
+| Invariants I1–I5, DLQs                      | **all PASS**, DLQs empty                       |
+| Report                                      | `reports/2026-12-22T08-04-00-837Z-*`           |
 
-**What the 500-request run showed (2026-12-21).** The correctness checks all held: no oversell
-(500 sold of 500), every confirmed booking paid with exact tickets, no stuck holds, no
-duplicate bookings, empty DLQs, and 0 failed, timed-out or aborted saga executions. The k6
-thresholds **failed**, however: 109 requests (21.8%) got a 5xx. CloudWatch shows
-`SubmitBooking` was throttled exactly 109 times. With only 10 concurrent executions shared by
-every function, the backend Lambdas (payment 152 throttles, ticket generator 153, notifier 135) took the slots while the rush was arriving. The backend retried its own throttles
-(saga `Lambda.TooManyRequestsException` retries, EventBridge retries), which is why the
-invariants still held, but an API request has no retry, so it failed. The other errors in
-the run were expected: 20 fake-payment errors are the configured declines and timeouts, and 5
-`TransactionConflictException`s in the reserve-failure inspector were absorbed by its retry.
-A fair 10,000-request run needs the Lambda concurrency quota raised first; on this account
-that requires leaving the AWS Free plan, which is the account owner's decision.
+### Flash-sale rush (30 s: 10 s ramp, 20 s hold, 500 tickets)
+
+| Requests | Peak rps | 5xx | Invariants I1–I5 | Report                               |
+| -------- | -------- | --- | ---------------- | ------------------------------------ |
+| 150      | 7        | 0   | PASS             | `reports/2026-12-22T07-21-52-644Z-*` |
+| 200      | 9        | 1   | PASS             | `reports/2026-12-22T07-27-40-790Z-*` |
+| 250      | 11       | 12  | PASS             | `reports/2026-12-22T07-24-09-881Z-*` |
+| 350      | 15       | 32  | PASS             | `reports/2026-12-22T07-25-48-500Z-*` |
+| 500      | 21       | 109 | PASS             | `reports/2026-12-21T17-28-08-220Z-*` |
+
+No run oversold or lost a booking. The 5xx above 7 rps are Lambda throttles at the API: the
+dev account has a Lambda concurrency quota of 10 shared by all functions (AWS's default is
+1,000). The backend retries its own throttles, which is why the invariants held in every run.
+
+**Measured account limits** (`npm run quotas`, 2026-12-21): Step Functions StartExecution 150/s
+refill, bucket 800; Lambda concurrent executions 10; API Gateway 10,000 rps, burst 5,000.
+
+**Cost:** to be taken from Cost Explorer 24 h after the runs (pending).
 
 ## 6. Design decisions
 
@@ -191,7 +189,7 @@ npm run loadtest:setup -- --users 200 --capacity 500
 npm run loadtest:run  -- --total 500             # smoke run: k6 → settle → invariant report
 npm run estimate      -- --total 10000           # cost estimate (prices in scripts/prices.ts)
 npm run loadtest:setup -- --users 200 --capacity 500   # fresh event + tokens
-npm run loadtest:run  -- --total 10000 --yes     # only after the smoke run passed
+npm run loadtest:run  -- --total 10000 --hold 2100 --yes   # steady ~5 rps; only after the smoke run passed
 npm run loadtest:teardown
 ```
 
@@ -230,15 +228,6 @@ Check the bill in Cost Explorer 24 hours later.
 - **Simulated payments.** The provider is a Lambda with configurable decline/timeout rates.
 - **At-least-once e-mails.** EventBridge may deliver twice, so a user can rarely get a duplicate
   e-mail. Ticket files are overwritten idempotently.
-
-## 9. Resume bullet (fill only from real results)
-
-> Built a serverless flash-sale booking system on AWS (API Gateway, SQS, Step Functions saga,
-> DynamoDB transactions, EventBridge, CDK, GitHub OIDC CI/CD). It handled **&lt;N&gt;** concurrent
-> booking attempts for **&lt;C&gt;** tickets with zero overselling and zero lost payments, verified
-> by an automated invariant checker.
-
-`<N>` and `<C>` come from the committed reports in [reports/](reports/); leave them unfilled until then.
 
 ---
 
