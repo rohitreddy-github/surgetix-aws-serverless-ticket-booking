@@ -1,7 +1,8 @@
 // k6 flash-sale rush (spec §10.3). Run through `npm run loadtest:run -- --total 500`.
 //
-// Scenario "rush": ramping-arrival-rate from 0 to the target rate over 10 s, held for 20 s.
-// The target rate is chosen so that exactly TOTAL requests are sent.
+// Scenario "rush": ramping-arrival-rate from 0 to the target rate over RAMP_SECONDS (default
+// 10 s), held for HOLD_SECONDS (default 20 s). The target rate is chosen so that exactly TOTAL
+// requests are sent; a longer hold spreads the same TOTAL at a lower rate.
 // Each request: random user token, quantity 1-4, fresh Idempotency-Key; ~10 % are
 // DELIBERATE DUPLICATES that replay an earlier accepted request (same key, same body)
 // to prove idempotency (I4). 202/200/409 are expected; anything 5xx is a failure.
@@ -15,8 +16,8 @@ const cfg = JSON.parse(open(__ENV.TOKENS_FILE || './.tokens.json'));
 const tokens = new SharedArray('tokens', () => cfg.tokens);
 const TOTAL = Number(__ENV.TOTAL || 500);
 const DUPLICATE_RATE = Number(__ENV.DUPLICATE_RATE || 0.1);
-const RAMP_SECONDS = 10;
-const HOLD_SECONDS = 20;
+const RAMP_SECONDS = Number(__ENV.RAMP_SECONDS || 10);
+const HOLD_SECONDS = Number(__ENV.HOLD_SECONDS || 20);
 // Arrivals over ramp + hold = rate * (ramp / 2 + hold). +5 % headroom because the discrete
 // ramp delivers slightly fewer arrivals; the iterationInTest guard below caps it at TOTAL.
 export const TARGET_RATE = Math.max(

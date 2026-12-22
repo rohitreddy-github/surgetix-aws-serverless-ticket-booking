@@ -1,5 +1,8 @@
 /**
- * npm run loadtest:run -- --total 500 [--yes]
+ * npm run loadtest:run -- --total 500 [--ramp 10] [--hold 20] [--yes]
+ *
+ * --ramp/--hold set the k6 ramp-up and hold seconds (default 10 + 20, the flash-sale rush).
+ * A longer hold sends the same total at a lower rate.
  *
  * 1. Safety: runs above 500 requests print the cost estimate and require --yes
  *    (spec §3.5: always run the 500-request smoke test first and confirm the big one).
@@ -26,6 +29,8 @@ const { waitForSettle } = await import('./settle');
 
 const args = parseArgs();
 const total = intArg(args, 'total', SMOKE_TOTAL);
+const rampSeconds = intArg(args, 'ramp', 10);
+const holdSeconds = intArg(args, 'hold', 20);
 const cfg = readTokensFile();
 
 if (total > SMOKE_TOTAL && !args.has('yes')) {
@@ -40,7 +45,8 @@ To proceed, re-run with:  npm run loadtest:run -- --total ${total} --yes
 }
 
 const age = tokensAgeMinutes();
-if (age > MAX_TOKEN_AGE_MINUTES) {
+const runMinutes = (rampSeconds + holdSeconds) / 60;
+if (age > MAX_TOKEN_AGE_MINUTES || age + runMinutes > 55) {
   console.error(
     `Tokens are ${age.toFixed(0)} min old (ID tokens expire after 60). Re-run npm run loadtest:setup.`,
   );
@@ -52,10 +58,19 @@ mkdirSync(OUT_DIR, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const summaryPath = join(OUT_DIR, `k6-summary-${stamp}.json`);
 
-console.log(`Running k6: ${total} requests against event ${cfg.eventId} ...`);
+console.log(
+  `Running k6: ${total} requests (ramp ${rampSeconds}s, hold ${holdSeconds}s) against event ${cfg.eventId} ...`,
+);
 const k6Run = spawnSync(k6, ['run', join(REPO_ROOT, 'loadtest', 'rush.js')], {
   stdio: 'inherit',
-  env: { ...process.env, TOTAL: String(total), TOKENS_FILE, SUMMARY_PATH: summaryPath },
+  env: {
+    ...process.env,
+    TOTAL: String(total),
+    RAMP_SECONDS: String(rampSeconds),
+    HOLD_SECONDS: String(holdSeconds),
+    TOKENS_FILE,
+    SUMMARY_PATH: summaryPath,
+  },
 });
 if (k6Run.error) {
   console.error(`Could not start k6 (${k6Run.error.message}). Install k6 or set K6_BIN.`);
