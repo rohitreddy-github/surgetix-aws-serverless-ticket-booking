@@ -197,6 +197,8 @@ Confirm the SNS subscription e-mail. The budget (Guardrails stack) is part of th
 ```bash
 npm test                    # unit tests, no AWS
 npm run test:int            # integration tests against the deployed dev stage
+npm run demo                # 60 s walkthrough: booking, retry, declined card, sell-out, invariants
+npm run smoke:email -- --to <verified-address>   # one real confirmation e-mail with ticket links
 
 npm run loadtest:dryrun     # validates the k6 script against a local mock (no AWS, no cost)
 npm run loadtest:setup -- --users 200 --capacity 500

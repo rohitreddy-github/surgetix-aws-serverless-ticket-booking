@@ -26,7 +26,7 @@ import {
 import { applyAwsProfile } from '../../scripts/lib/aws-env';
 import { SurgeTixApi } from '../../scripts/lib/api-client';
 import { createUser, deleteUser, generatePassword, login } from '../../scripts/lib/cognito-users';
-import { runCheck } from '../../scripts/lib/checker';
+import { evaluateEvent } from '../../scripts/lib/checker';
 import { loadOutputs, type DeployedOutputs } from '../../scripts/lib/outputs';
 
 applyAwsProfile();
@@ -352,7 +352,7 @@ describe('SurgeTix booking flow (deployed dev stage)', () => {
 
   it('7. the invariant checker passes for both events', async () => {
     for (const id of [eventId, expiryEventId]) {
-      const { report } = await runCheck(out, id);
+      const report = await evaluateEvent(out, id);
       const failed = report.checks.filter((c) => !c.pass);
       expect(failed, JSON.stringify(failed, null, 2)).toEqual([]);
     }

@@ -35,7 +35,8 @@
     "estimate": "tsx scripts/estimate-cost.ts",
     "prepare": "husky",
     "quotas": "tsx scripts/show-quotas.ts",
-    "smoke:email": "tsx scripts/email-smoke.ts"
+    "smoke:email": "tsx scripts/email-smoke.ts",
+    "demo": "tsx scripts/demo.ts"
   },
   "devDependencies": {
     "@aws-sdk/client-cloudformation": "^3.1194.0",

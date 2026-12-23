@@ -45,11 +45,29 @@ export async function queueDepth(url: string): Promise<number> {
   );
 }
 
+/** Evaluates the invariants for one event and writes the reports. */
 export async function runCheck(
   out: DeployedOutputs,
   eventId: string,
   k6SummaryPath?: string,
 ): Promise<{ report: InvariantReport; jsonPath: string; mdPath: string }> {
+  const report = await evaluateEvent(out, eventId, k6SummaryPath);
+  const generatedAt = new Date().toISOString();
+  const stamp = generatedAt.replace(/[:.]/g, '-');
+  mkdirSync(join(REPO_ROOT, 'reports'), { recursive: true });
+  const jsonPath = join(REPO_ROOT, 'reports', `${stamp}-${eventId}.json`);
+  const mdPath = join(REPO_ROOT, 'reports', `${stamp}-${eventId}.md`);
+  writeFileSync(jsonPath, JSON.stringify({ generatedAt, ...report }, null, 2));
+  writeFileSync(mdPath, renderMarkdown(report, generatedAt));
+  return { report, jsonPath, mdPath };
+}
+
+/** Evaluates the invariants for one event without writing any files. */
+export async function evaluateEvent(
+  out: DeployedOutputs,
+  eventId: string,
+  k6SummaryPath?: string,
+): Promise<InvariantReport> {
   const ev = await ddb.send(
     new GetCommand({ TableName: out.eventsTable, Key: { eventId }, ConsistentRead: true }),
   );
@@ -63,7 +81,7 @@ export async function runCheck(
     queueDepth(out.eventConsumersDlqUrl),
   ]);
 
-  const report = evaluateInvariants({
+  return evaluateInvariants({
     event: ev.Item as EventItem,
     bookings,
     tickets,
@@ -75,15 +93,6 @@ export async function runCheck(
     },
     loadTest: k6SummaryPath ? readLoadTestStats(k6SummaryPath) : undefined,
   });
-
-  const generatedAt = new Date().toISOString();
-  const stamp = generatedAt.replace(/[:.]/g, '-');
-  mkdirSync(join(REPO_ROOT, 'reports'), { recursive: true });
-  const jsonPath = join(REPO_ROOT, 'reports', `${stamp}-${eventId}.json`);
-  const mdPath = join(REPO_ROOT, 'reports', `${stamp}-${eventId}.md`);
-  writeFileSync(jsonPath, JSON.stringify({ generatedAt, ...report }, null, 2));
-  writeFileSync(mdPath, renderMarkdown(report, generatedAt));
-  return { report, jsonPath, mdPath };
 }
 
 export function printReport(report: InvariantReport): void {
