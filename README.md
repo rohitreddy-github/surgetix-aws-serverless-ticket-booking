@@ -140,7 +140,21 @@ dev account has a Lambda concurrency quota of 10 shared by all functions (AWS's 
 **Measured account limits** (`npm run quotas`, 2026-12-21): Step Functions StartExecution 150/s
 refill, bucket 800; Lambda concurrent executions 10; API Gateway 10,000 rps, burst 5,000.
 
-**Cost:** to be taken from Cost Explorer 24 h after the runs (pending).
+**Cost** (Cost Explorer, 2026-12-21 and 22: every deploy, the integration tests, CI and all of
+the load runs above): **$0.35** of usage, all covered by AWS credits, so **$0.00 billed**.
+
+| Service        | Usage cost |
+| -------------- | ---------- |
+| Step Functions | $0.24      |
+| API Gateway    | $0.04      |
+| DynamoDB       | $0.03      |
+| S3             | $0.03      |
+| SES            | $0.01      |
+| EventBridge    | <$0.01     |
+| **Total**      | **$0.35**  |
+
+Lambda, SQS, Cognito, X-Ray, SNS, KMS and CloudWatch stayed inside the free tier. The figures
+are account-wide (the account runs only SurgeTix) and remain AWS estimates until the month closes.
 
 ## 6. Design decisions
 
