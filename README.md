@@ -3,11 +3,12 @@
 **A serverless flash-sale ticketing backend on AWS that never oversells, never loses a payment,
 and never strands inventory, even when thousands of people hit "buy" at the same second.**
 
-> **Status (2026-12-22):** deployed to a dev stage in ap-south-1. 119 unit tests (incl. a
-> simulation of every saga path) and 11 integration tests against the real stage pass, and a real
-> confirmation e-mail was received. A 10,000-request load test sold exactly 500 of 500 tickets
-> with 0 errors and every invariant passing. A push to `main` checks, deploys through GitHub
-> OIDC (no stored AWS keys) and runs the integration tests.
+> **Status:** built and tested on a dev stage in ap-south-1 (2026-12-21 to 23). 119 unit tests
+> (incl. a simulation of every saga path) and 11 integration tests against the real stage passed,
+> and a real confirmation e-mail was received. A 10,000-request load test sold exactly 500 of 500
+> tickets with 0 errors and every invariant passing. Pushes to `main` deployed through GitHub
+> OIDC (no stored AWS keys) and ran the integration tests. The stack was then destroyed to keep
+> the bill at zero; `npm run deploy` recreates it in about 15 minutes.
 
 ---
 
